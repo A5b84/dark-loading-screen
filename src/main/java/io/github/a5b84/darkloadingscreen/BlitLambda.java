@@ -1,8 +1,8 @@
 package io.github.a5b84.darkloadingscreen;
 
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import net.minecraft.client.gui.GuiPipeline;
 
 @FunctionalInterface
 public interface BlitLambda {
-  void call(RenderPipeline pipeline, float x, float y, float z);
+  void call(GuiPipeline pipeline, float x, float y, float z);
 }

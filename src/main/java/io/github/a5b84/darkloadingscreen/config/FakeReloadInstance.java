@@ -3,7 +3,6 @@ package io.github.a5b84.darkloadingscreen.config;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import net.minecraft.server.packs.resources.ReloadInstance;
-import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
 
 /** {@link ReloadInstance} that automatically completes after some time. */
@@ -29,6 +28,6 @@ public class FakeReloadInstance implements ReloadInstance {
   @Override
   public float getActualProgress() {
     float progress = (float) (Util.getMillis() - start) / duration;
-    return Mth.clamp(progress, 0, 1);
+    return Math.clamp(progress, 0, 1);
   }
 }

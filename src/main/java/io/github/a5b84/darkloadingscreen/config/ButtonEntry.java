@@ -31,15 +31,11 @@ public class ButtonEntry extends AbstractConfigListEntry<Void> {
       int x,
       int entryWidth,
       int entryHeight,
-      int mouseX,
-      int mouseY,
-      boolean isHovered,
-      float delta) {
-    super.extractRenderState(
-        graphics, index, y, x, entryWidth, entryHeight, mouseX, mouseY, isHovered, delta);
+      boolean isHovered) {
+    super.extractRenderState(graphics, index, y, x, entryWidth, entryHeight, isHovered);
     button.setX(x + (entryWidth - button.getWidth()) / 2);
     button.setY(y + (entryHeight - button.getHeight()) / 2);
-    button.extractRenderState(graphics, mouseX, mouseY, delta);
+    button.extractRenderState(graphics);
   }
 
   @Override

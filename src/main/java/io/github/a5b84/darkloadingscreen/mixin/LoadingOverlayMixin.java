@@ -4,12 +4,13 @@ import com.llamalad7.mixinextras.expression.Definition;
 import com.llamalad7.mixinextras.expression.Expression;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import io.github.a5b84.darkloadingscreen.BlitLambda;
 import io.github.a5b84.darkloadingscreen.DarkLoadingScreen;
+import io.github.a5b84.darkloadingscreen.config.Config;
 import io.github.a5b84.darkloadingscreen.config.PreviewSplashOverlay;
 import java.util.function.IntSupplier;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.LoadingOverlay;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
@@ -25,6 +26,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(LoadingOverlay.class)
 public abstract class LoadingOverlayMixin {
+
+  @Unique private final Config config = DarkLoadingScreen.config;
 
   @Mutable @Shadow private static @Final IntSupplier BRAND_BACKGROUND;
 
@@ -42,9 +45,8 @@ public abstract class LoadingOverlayMixin {
   private int modifyBarColorAndFillBackground(
       int white, GuiGraphicsExtractor graphics, int x0, int y0, int x1, int y1, float fade) {
     int alpha = white & 0xff000000;
-    graphics.fill(
-        x0 + 1, y0 + 1, x1 - 1, y1 - 1, DarkLoadingScreen.config.barBackgroundColor | alpha);
-    return DarkLoadingScreen.config.barColor | alpha;
+    graphics.fill(x0 + 1, y0 + 1, x1 - 1, y1 - 1, config.barBackgroundColor | alpha);
+    return config.barColor | alpha;
   }
 
   @ModifyVariable(
@@ -57,7 +59,7 @@ public abstract class LoadingOverlayMixin {
               shift = At.Shift.AFTER),
       name = "white")
   private int modifyBarBorderColor(int white) {
-    return DarkLoadingScreen.config.barBorderColor | white & 0xff000000;
+    return config.barBorderColor | white & 0xff000000;
   }
 
   /** Changes the logo color. */
@@ -67,10 +69,10 @@ public abstract class LoadingOverlayMixin {
           @At(
               value = "INVOKE",
               target =
-                  "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blit(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIFFIIIIIII)V"))
+                  "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blit(Lnet/minecraft/client/gui/GuiPipeline;Lnet/minecraft/resources/Identifier;IIFFIIIIIII)V"))
   private void onBlitLogo(
       GuiGraphicsExtractor graphics,
-      RenderPipeline renderPipeline,
+      GuiPipeline guiPipeline,
       Identifier texture,
       int x,
       int y,
@@ -118,19 +120,19 @@ public abstract class LoadingOverlayMixin {
 
     blit.call(
         DarkLoadingScreen.MOJANG_LOGO_SHADOWS,
-        DarkLoadingScreen.config.backgroundRed - DarkLoadingScreen.config.logoRed,
-        DarkLoadingScreen.config.backgroundGreen - DarkLoadingScreen.config.logoGreen,
-        DarkLoadingScreen.config.backgroundBlue - DarkLoadingScreen.config.logoBlue);
+        config.backgroundRed - config.logoRed,
+        config.backgroundGreen - config.logoGreen,
+        config.backgroundBlue - config.logoBlue);
 
     blit.call(
-        renderPipeline,
-        DarkLoadingScreen.config.logoRed - DarkLoadingScreen.config.backgroundRed,
-        DarkLoadingScreen.config.logoGreen - DarkLoadingScreen.config.backgroundGreen,
-        DarkLoadingScreen.config.logoBlue - DarkLoadingScreen.config.backgroundBlue);
+        guiPipeline,
+        config.logoRed - config.backgroundRed,
+        config.logoGreen - config.backgroundGreen,
+        config.logoBlue - config.backgroundBlue);
   }
 
   @Inject(
-      method = "extractRenderState",
+      method = "update",
       at =
           @At(
               value = "INVOKE",
@@ -145,14 +147,12 @@ public abstract class LoadingOverlayMixin {
 
   @ModifyVariable(method = "extractRenderState", at = @At(value = "STORE"), name = "fadeInAnim")
   private float modifyFadeInAnim(float fadeInAnim) {
-    return modifyFadeAnim(
-        fadeInAnim, LoadingOverlay.FADE_IN_TIME, DarkLoadingScreen.config.fadeInMillis);
+    return modifyFadeAnim(fadeInAnim, LoadingOverlay.FADE_IN_TIME, config.fadeInMillis);
   }
 
   @ModifyVariable(method = "extractRenderState", at = @At(value = "STORE"), name = "fadeOutAnim")
   private float modifyFadeOutAnim(float fadeOutAnim) {
-    return modifyFadeAnim(
-        fadeOutAnim, LoadingOverlay.FADE_OUT_TIME, DarkLoadingScreen.config.fadeOutMillis);
+    return modifyFadeAnim(fadeOutAnim, LoadingOverlay.FADE_OUT_TIME, config.fadeOutMillis);
   }
 
   @Unique

@@ -23,7 +23,7 @@ public class ConfigScreenFactoryImpl implements ConfigScreenFactory<Screen> {
     Config oldConfig = DarkLoadingScreen.config;
 
     ConfigCategory category = builder.getOrCreateCategory(Component.empty());
-    ConfigEntries entries = new ConfigEntries(builder.entryBuilder(), category);
+    ConfigEntries entries = new ConfigEntries(builder.entryBuilder(), category, oldConfig);
     category.addEntry(
         new ButtonEntry(
             Component.translatable("darkLoadingScreen.config.entry.preview"),
@@ -35,11 +35,10 @@ public class ConfigScreenFactoryImpl implements ConfigScreenFactory<Screen> {
                       new PreviewSplashOverlay(500, () -> DarkLoadingScreen.config = oldConfig));
             }));
 
-    builder.setSavingRunnable(
-        () -> {
-          Config config = DarkLoadingScreen.config = entries.createConfig();
-          ConfigSerialization.write(config);
-        });
+    builder.setSavingRunnable(() -> {
+      Config config = DarkLoadingScreen.config = entries.createConfig();
+      ConfigSerialization.write(config);
+    });
 
     return builder.build();
   }
@@ -57,44 +56,44 @@ public class ConfigScreenFactoryImpl implements ConfigScreenFactory<Screen> {
     private final FloatListEntry fadeOutDurationField;
 
     /** Creates all the fields and adds them to {@code category}. */
-    public ConfigEntries(ConfigEntryBuilder builder, ConfigCategory category) {
+    public ConfigEntries(ConfigEntryBuilder builder, ConfigCategory category, Config config) {
       this.builder = builder;
       this.category = category;
 
       backgroundColorField =
           createColorField(
               Component.translatable("darkLoadingScreen.config.entry.background"),
-              DarkLoadingScreen.config.backgroundColor,
+              config.backgroundColor,
               Config.DEFAULT.backgroundColor);
       barColorField =
           createColorField(
               Component.translatable("darkLoadingScreen.config.entry.bar"),
-              DarkLoadingScreen.config.barColor,
+              config.barColor,
               Config.DEFAULT.barColor);
       barBackgroundColorField =
           createColorField(
               Component.translatable("darkLoadingScreen.config.entry.barBackground"),
-              DarkLoadingScreen.config.barBackgroundColor,
+              config.barBackgroundColor,
               Config.DEFAULT.barBackgroundColor);
       barBorderColorField =
           createColorField(
               Component.translatable("darkLoadingScreen.config.entry.border"),
-              DarkLoadingScreen.config.barBorderColor,
+              config.barBorderColor,
               Config.DEFAULT.barBorderColor);
       logoColorField =
           createColorField(
               Component.translatable("darkLoadingScreen.config.entry.logo"),
-              DarkLoadingScreen.config.logoColor,
+              config.logoColor,
               Config.DEFAULT.logoColor);
       fadeInDurationField =
           createFadeTimeField(
               Component.translatable("darkLoadingScreen.config.entry.fadeIn"),
-              DarkLoadingScreen.config.fadeInDuration,
+              config.fadeInDuration,
               Config.DEFAULT.fadeInDuration);
       fadeOutDurationField =
           createFadeTimeField(
               Component.translatable("darkLoadingScreen.config.entry.fadeOut"),
-              DarkLoadingScreen.config.fadeOutDuration,
+              config.fadeOutDuration,
               Config.DEFAULT.fadeOutDuration);
     }
 

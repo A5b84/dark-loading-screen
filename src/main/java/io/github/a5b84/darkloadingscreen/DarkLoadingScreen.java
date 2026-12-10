@@ -4,11 +4,10 @@ import com.mojang.renderpearl.api.pipeline.BlendFactor;
 import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.BlendOp;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import io.github.a5b84.darkloadingscreen.config.Config;
 import io.github.a5b84.darkloadingscreen.config.ConfigSerialization;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.resources.Identifier;
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.renderer.pipeline.variant.GuiRenderPipelineVariant;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -20,17 +19,16 @@ public class DarkLoadingScreen {
   /**
    * Render pipeline for the part of the Mojang logo that are darker than the background.
    *
-   * @see RenderPipelines#MOJANG_LOGO
+   * @see GuiPipeline#MOJANG_LOGO
    */
-  public static final RenderPipeline MOJANG_LOGO_SHADOWS =
-      RenderPipelines.register(
-          RenderPipeline.builder(RenderPipelines.GUI_TEXTURED_SNIPPET)
-              .withLocation(Identifier.fromNamespaceAndPath(MOD_ID, "pipeline/mojang_logo_shadows"))
-              .withColorTargetState(
-                  new ColorTargetState(
-                      new BlendFunction(
-                          BlendFactor.SRC_ALPHA, BlendFactor.ONE, BlendOp.REVERSE_SUBTRACT)))
-              .build());
+  public static final GuiPipeline MOJANG_LOGO_SHADOWS =
+      GuiPipeline.of(
+          new GuiRenderPipelineVariant(
+              "mojang_logo_shadows",
+              true,
+              new ColorTargetState(
+                  new BlendFunction(
+                      BlendFactor.SRC_ALPHA, BlendFactor.ONE, BlendOp.REVERSE_SUBTRACT))));
 
   public static Config config = ConfigSerialization.read();
 }
